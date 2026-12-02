@@ -2289,8 +2289,8 @@ process_file_tree() {
     if $b_proj_linters_only; then
         cache_written_during_proj_linters=1
 
-        # Since it won't be triggered when first unlinted file is found
-        # triggert it now unconditionally
+        # Since it won't be triggered when first unlinted file is found,
+        # trigger it now unconditionally
         handle_project_linters pre
 
         handle_project_linters post
@@ -2370,12 +2370,10 @@ process_file_tree() {
         }
     done
 
-    #  project linters run after file tree is parsed
-    #  project linters with priority < 100, ie those not altering code
-    if $b_proj_linters_only; then
+    if $b_proj_linters_only || $b_changed_file_found; then
+        #  project linters run after file tree is parsed
+        #  project linters with priority < 100, ie those not altering code
         handle_project_linters post
-    else
-        $b_changed_file_found && handle_project_linters post
     fi
 
     [[ $files_without_matching_linter -gt 0 ]] && {
