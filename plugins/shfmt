@@ -18,11 +18,11 @@
 #  (Ubuntu) sudo apt install shfmt
 #  (Alpine edge) sudo apk add shfmt
 #
-
+    
 # shfmt_change_code is supplied via config when applicable.
-# shellcheck disable=SC2154
 # Without -w shfmt only prints formatted output, exit code is 0 even when
 # the file needs changes. -d prints the diff and exits non-zero instead.
+# shellcheck disable=SC2154
 if [[ "$shfmt_change_code" -eq 1 ]]; then
     plugin_cmd="shfmt --detect=all -i 4 -ci -bn -w"
     plugin_priority=160
@@ -31,6 +31,16 @@ else
     plugin_priority=95
 fi
 proj_plugin_cmd="$plugin_cmd ."
+
+command -v shfmt >/dev/null && {
+    shfmt --version | grep -q devel && {
+	# ignore devel versions to avoid inconsistencies vs
+	# released versions
+	plugin_cmd=/dev/null
+	proj_plugin_cmd=/dev/null
+    }
+}
+
 
 plugin_extensions=(
     .sh
