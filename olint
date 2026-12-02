@@ -2282,9 +2282,9 @@ process_file_tree() {
 
     $b_lint_files && ! $b_proj_linters_skip && ! $b_show_excluded \
         && [[ ${#proj_linters[@]} -gt 0 ]] && {
-            #  project linters with priority >= 100, ie those that might alter code
-            handle_project_linters pre
-        }
+        #  project linters with priority >= 100, ie those that might alter code
+        handle_project_linters pre
+    }
 
     ! $b_proj_linters_only && {
         [[ "$running_on_ish" -eq 1 ]] && ish_sysload_check
@@ -2359,9 +2359,9 @@ process_file_tree() {
     #  project linters run after file tree is parsed
     $b_lint_files && ! $b_proj_linters_skip && ! $b_show_excluded \
         && $b_changed_file_found && [[ ${#proj_linters[@]} -gt 0 ]] && {
-            #  project linters with priority < 100, ie those not altering code
-            handle_project_linters post
-        }
+        #  project linters with priority < 100, ie those not altering code
+        handle_project_linters post
+    }
 
     [[ $files_without_matching_linter -gt 0 ]] && {
         echo
