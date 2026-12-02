@@ -18,7 +18,7 @@
 #  (Ubuntu) sudo apt install shfmt
 #  (Alpine edge) sudo apk add shfmt
 #
-    
+
 # shfmt_change_code is supplied via config when applicable.
 # Without -w shfmt only prints formatted output, exit code is 0 even when
 # the file needs changes. -d prints the diff and exits non-zero instead.
@@ -34,13 +34,12 @@ proj_plugin_cmd="$plugin_cmd ."
 
 command -v shfmt >/dev/null && {
     shfmt --version | grep -q devel && {
-	# ignore devel versions to avoid inconsistencies vs
-	# released versions
-	plugin_cmd=/dev/null
-	proj_plugin_cmd=/dev/null
+        # ignore devel versions to avoid inconsistencies vs
+        # released versions
+        plugin_cmd=/dev/null
+        proj_plugin_cmd=/dev/null
     }
 }
-
 
 plugin_extensions=(
     .sh
