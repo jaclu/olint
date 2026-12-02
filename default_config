@@ -135,6 +135,10 @@ project_linters+=(
 #
 # Additional configuration options that can be pre-defined:
 #
+# Summary of statistics per linter at completion
+# 0 - No stats [default] 1 - Count calls to each linter 2 - Calls and time used
+# linter_statistics=2
+
 # ignore_project=yes   # Ignore this entire project from being processed.
 #                         Essentially prevent olint from running in this project
 # use_cache=false      # Disable the use of cache for linting results.
