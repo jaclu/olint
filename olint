@@ -1664,6 +1664,7 @@ parse_plugin_file() {
     local plugin_name="${f_plugin##*/}" # same but faster than basename
     local dbg_indent=$dbg_indent
     local priority_plugin
+    local unskipped_plugin skip_this
     local cmd_used
     local ext file_type
 
@@ -1691,10 +1692,17 @@ parse_plugin_file() {
         # skip this if listed item(s) making this redundant are present
         # needs to be done in 2nd pass, to know if the disabled_by items are
         # present. "a && b" requires all, a single name just that one
+        skip_this=1
         all_blockers_present "$priority_plugin" && {
-            log_it "$plugin_name is disabled by $priority_plugin" 2 # "$dbglvl_lintscan_details"
-            plugin_invalidate "$plugin_name"
-            return 1
+            for unskipped_plugin in "${unskip_linters[@]}"; do
+                [[ $plugin_name = "$unskipped_plugin" ]] && skip_this=0
+            done
+
+            [[ $skip_this = 1 ]] && {
+                log_it "$plugin_name is disabled by $priority_plugin" 2
+                plugin_invalidate "$plugin_name"
+                return 1
+            }
         }
     done
 

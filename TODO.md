@@ -5,6 +5,10 @@ plugin_cmd_actual - if defined also check this, and use as plugin commandproj_pl
 
 investigate in oxlint as oxlint as a much faster alternative than rslint
 
+## Documentation
+
+Mention that unskip_linters overrides disabled_by
+
 ## Termux
 
 ```shell
