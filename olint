@@ -1811,7 +1811,9 @@ do_parse_linter_def() {
 
     log_it "do_parse_linter_def($lint_cmd)" "$dbglvl_all_detils"
     dbg_indent=$((dbg_indent + 1)) # increase indent until this returns
-    if [[ -z "$lint_cmd" ]]; then
+
+    # And of course on iSH command -v thinks /dev/null is executable...
+    if [[ -z $lint_cmd ]] || [[ $lint_cmd = /dev/null ]]; then
         cmd=""
         options=""
     elif [[ "${lint_cmd%"${lint_cmd#?}"}" = "-" ]]; then
