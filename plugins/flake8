@@ -36,10 +36,8 @@ disabled_by=(ruff-check)
 # avoiding parallelism is normally not a performance bottle neck
 # and avoids flake8 to fail on limited systems
 plugin_cmd="flake8 --jobs=1"
-proj_plugin_cmd="$plugin_cmd --exclude './.venv'"
-
-# iSH doesn't support flake8 multiprocessing
-[[ -d /proc/ish ]] && proj_plugin_cmd+=" -j 1"
+# don't add any --esclude here, then .flake8/setuo,cfg excludes will be ignored
+proj_plugin_cmd="$plugin_cmd"
 
 plugin_priority=44
 
