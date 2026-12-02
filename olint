@@ -333,6 +333,8 @@ initialize_env() {
 
     long_lint_time=5
 
+    b_changed_file_found=false
+
     defaults_for_cmdline_options
     defaults_for_proj_config_file
 
@@ -459,12 +461,11 @@ defaults_for_cmdline_options() {
     b_mime_type_limit=false      # option: -m
     b_lint_files=true            # option: -n
     b_use_cache=true             # option: -N
-    b_proj_linters_only=false    # option: -o
     b_proj_linters_skip=false    # option: -p
-    b_changed_file_found=false   # option: -P
+    b_proj_linters_only=false    # option: -P
     b_show_config_short=false    # option: -s
     # b_use_statistics=false     # option: -S
-    linter_statistics=1 # option: -l / -L
+    linter_statistics=0 # option: -l / -L
     t_cashe_interval=60 # option: -u
     verbosity_lvl=0     # option: -v
     zap_it=0            # options: -z / -Z
@@ -565,23 +566,23 @@ parse_cmd_line() {
                 b_skip_common_excludes=false
                 b_lint_files=false
                 ;;
-            -l | --skip-linter-stats)
-                [[ $linter_statistics -ne 1 ]] && error_msg "Can not be combined -l and -L"
-                linter_statistics=0
+            -l | --statistics)
+                [[ $linter_statistics -ne 0 ]] && error_msg "Can not be combined: -l and -L"
+                linter_statistics=1
                 ;;
             -L | --stats-with-time)
-                [[ $linter_statistics -ne 1 ]] && error_msg "Can not be combined -l and -L"
+                [[ $linter_statistics -ne 0 ]] && error_msg "Can not be combined: -l and -L"
                 linter_statistics=2
                 ;;
             -m | --mime-type) b_mime_type_limit=true ;;
             -n | --no-linter) b_lint_files=false ;;
             -N | --nocache) b_use_cache=false ;;
-            -o | --only-proj-lint)
-                toggle_bool b_proj_linters_only
-                b_changed_file_found=true
-                ;;
+            # -o | --only-proj-lint)
+            #     toggle_bool b_proj_linters_only
+            #     b_changed_file_found=true
+            #     ;;
             -p | --no-proj-lint) toggle_bool b_proj_linters_skip ;;
-            -P | --force-proj-lint) b_changed_file_found=true ;;
+            -P | --force-proj-lint) b_proj_linters_only=true ;;
             -s | --conffig-short)
                 b_show_config=true
                 b_show_config_short=true
@@ -625,9 +626,9 @@ parse_cmd_line() {
         esac
         shift
     done
-    $b_proj_linters_skip && $b_proj_linters_only && {
-        error_msg "-p & -o are both true - invalid state."
-    }
+    # $b_proj_linters_skip && $b_proj_linters_only && {
+    #     error_msg "-p & -o are both true - invalid state."
+    # }
 }
 
 olint_venv_enable() {
@@ -953,40 +954,38 @@ Usage: olint [-h] [-c] [-C] [-d] [-e] [-E] [-l/-L] [-m] [-n] [-N] [-p] [-P] [-s]
 Lint all files recursively in reverse chronological order.
 
 Available options:
+    -h, --help              Print this help and exit
+    -m, --mime-type         When scanning files, only identify by mime-type
+    -n, --no-linter         Lists all files without a matching linter
+    -p, --no-proj-lint      Skip all project linters
+    -P, --force-proj-lint   Always run proj-linters, even if not needed
+    -l, --statistics        Count times each linter is used
+    -L, --stats-with-time   Collect usage time for each linter in statistics
+    -v, --verbose           Set verbosity level, level must also be supplied
+                            1 - Show gathering of available plugins & nr of files linted
+                            2 - List files already linted (cached)
+                            Higher levels are mostly for debugging
+    -C, --continue          Continue with the next file after linter issues are found
+    number                  Only check files changed in the last number hours
 
--h, --help              Print this help and exit
--m, --mime-type         When scanning files, only identify by mime-type
--n, --no-linter         Lists all files without a matching linter
--o, --only-proj-lint    Only run project linters
--p, --no-proj-lint      Skip all project linters
--P, --force-proj-lint   Always run proj-linters, even if not needed
--l, --skip-statistics   Do not collect linter statistics at all
--L  --stats-with-time   Collect usage time for each linter in statistics
--v, --verbose           Set verbosity level, level must also be supplied
-                        1 - Show gathering of available plugins & nr of files linted
-                        2 - List files already linted (cached)
-                        Higher levels are mostly for debugging
--C, --continue          Continue with the next file after linter issues are found
-number                  Only check files changed in the last number hours
-
---  Display configuration  --
--c, --config            List supported and used linters and excluded file patterns
--s, --conffig-short     Only show config up to linters defined
--e, --excluded          List all files that are excluded, except typically
-                        uninteresting items, currently:
+Display configuration:
+    -c, --config            List supported and used linters and excluded file patterns
+    -s, --conffig-short     Only show config up to linters defined
+    -e, --excluded          List all files that are excluded, except typically
+                            uninteresting items defined in \$hidden_patterns, currently:
 $(display_hidden_excludes)
--E, --excluded-all      Really list all files that are excluded
--d,  --config-dir        Prints out where global config files are located
+    -E, --excluded-all      Really list all files that are excluded
+    -d,  --config-dir       Prints out where global config files are located
 
---  Cache related  --
--N, --nocache           Don't use caching for successfully linted files
--u, --update-cache      How often cache should be saved (default: ${t_cashe_interval}s)
-                        On all normal errors, cache will be saved on exit.
-                        This is mostly useful when running in remote sessions.
-                        To avoid a long running process lossing all progress due to
-                        a lost connection.
--z, --zapcache          Remove cache file if present, then exit
--Z, --zaprun            First remove cache if present, then continue
+Cache related:
+    -N, --nocache           Don't use caching for successfully linted files
+    -u, --update-cache      How often cache should be saved (default: ${t_cashe_interval}s)
+                            On all normal errors, cache will be saved on exit.
+                            This is mostly useful when running in remote sessions.
+                            To avoid a long running process lossing all progress due to
+                            a lost connection.
+    -z, --zapcache          Remove cache file if present, then exit
+    -Z, --zaprun            First remove cache if present, then continue
 
 If a file is successfully linted, the filename and time of the latest change
 are saved in a cache '$bname_cache'. Next time olint is run, files that have
@@ -1161,7 +1160,7 @@ display_config() {
 display_hidden_excludes() {
     local item
     for item in "${hidden_patterns[@]}"; do
-        echo "                          $item"
+        echo "                              $item"
     done
 }
 
@@ -2238,6 +2237,11 @@ ish_sysload_check() {
 handle_project_linters() {
     local role="$1"
 
+    # log_it "handle_project_linters() $role" 0
+    $b_lint_files || return
+    $b_proj_linters_skip && return
+    $b_show_excluded && return
+
     for linter_name in "${proj_linters[@]}"; do
         case "$role" in
             pre)
@@ -2272,6 +2276,7 @@ process_file_tree() {
     local dbg_indent=$dbg_indent
     local all_files
     local fname
+    local pre_proj_linters_done=0
     local b_linter_found
     local file_types
     local file_type
@@ -2280,88 +2285,98 @@ process_file_tree() {
     log_it "process_file_tree()" "$dbglvl_major_tasks"
     dbg_indent=$((dbg_indent + 1)) # increase indent until this returns
 
-    $b_lint_files && ! $b_proj_linters_skip && ! $b_show_excluded \
-        && [[ ${#proj_linters[@]} -gt 0 ]] && {
-            #  project linters with priority >= 100, ie those that might alter code
-            handle_project_linters pre
+    [[ "$running_on_ish" -eq 1 ]] && ish_sysload_check
+    if $b_proj_linters_only; then
+        cache_written_during_proj_linters=1
+
+        # Since it won't be triggered when first unlinted file is found
+        # triggert it now unconditionally
+        handle_project_linters pre
+
+        handle_project_linters post
+        return # no need to parse file-tree
+    fi
+
+    generate_list_of_files_to_process
+
+    orig_dbg_indent=$dbg_indent
+    cache_set_timer
+    if $b_mime_type_limit; then
+        file_cmd="file --mime-type -b"
+    else
+        file_cmd="file -b"
+    fi
+
+    for fname in "${all_files[@]}"; do
+        dbg_indent=$orig_dbg_indent
+        [[ -z "$fname" ]] && continue
+
+        b_linter_found=false
+        file_linters_done=()
+        file_has_issue=false
+        should_fname_be_excluded "$fname" && continue
+        $b_show_excluded && continue # only show excluded files, dont lint anything
+
+        log_it "Examining file: $fname" "$dbglvl_major_tasks"
+        dbg_indent=$((dbg_indent + 1)) # increase indent until this returns
+
+        $b_use_cache && filename_is_cached "$fname" && {
+            $b_lint_files && log_it "no changes : $fname" "$dbglvl_no_changes"
+            continue
         }
 
-    ! $b_proj_linters_only && {
-        [[ "$running_on_ish" -eq 1 ]] && ish_sysload_check
+        [[ $pre_proj_linters_done != 1 ]] && {
+            # Run just before first individual file will be processed, to avoid
+            # running the pre step if nothing is found in need of linting
+            handle_project_linters pre
+            pre_proj_linters_done=1
+        }
 
-        generate_list_of_files_to_process
+        #
+        #  Processing by file extension
+        #
+        lint_by_ext "$fname" && {
+            b_linter_found=true
+            b_changed_file_found=true
+        }
 
-        orig_dbg_indent=$dbg_indent
-        cache_set_timer
-        if $b_mime_type_limit; then
-            file_cmd="file --mime-type -b"
-        else
-            file_cmd="file -b"
-        fi
-
-        for fname in "${all_files[@]}"; do
-            dbg_indent=$orig_dbg_indent
-            [[ -z "$fname" ]] && continue
-
-            b_linter_found=false
-            file_linters_done=()
-            file_has_issue=false
-            should_fname_be_excluded "$fname" && continue
-            $b_show_excluded && continue # only show excluded files, dont lint anything
-
-            log_it "Examining file: $fname" "$dbglvl_major_tasks"
-            dbg_indent=$((dbg_indent + 1)) # increase indent until this returns
-
-            $b_use_cache && filename_is_cached "$fname" && {
-                $b_lint_files && log_it "no changes : $fname" "$dbglvl_no_changes"
-                continue
-            }
-
-            #
-            #  Processing by file extension
-            #
-            lint_by_ext "$fname" && {
+        #
+        #  Processing by file type
+        #
+        IFS='|' read -r -a file_types <<<"$($file_cmd "$fname" \
+            | tr '[:upper:]' '[:lower:]' | sed 's#, #|#g')"
+        for file_type in "${file_types[@]}"; do
+            [[ "$running_on_ish" -eq 1 ]] && ish_sysload_check
+            lint_by_file_type "$file_type" "$fname" && {
                 b_linter_found=true
                 b_changed_file_found=true
-            }
-
-            #
-            #  Processing by file type
-            #
-            IFS='|' read -r -a file_types <<<"$($file_cmd "$fname" \
-                | tr '[:upper:]' '[:lower:]' | sed 's#, #|#g')"
-            for file_type in "${file_types[@]}"; do
-                [[ "$running_on_ish" -eq 1 ]] && ish_sysload_check
-                lint_by_file_type "$file_type" "$fname" && {
-                    b_linter_found=true
-                    b_changed_file_found=true
-                    break
-                }
-            done
-
-            #  Only cache if nothing failed, for either extension or file type
-            $b_lint_files && $b_linter_found && ! $file_has_issue && cache_add "$fname"
-            $b_linter_found && continue
-
-            # If we got here the file was neither linted nor excluded, so
-            # porj linters if defined should be run
-            b_changed_file_found=true
-
-            $b_lint_files || {
-                $b_linter_found || {
-                    files_without_matching_linter=$((files_without_matching_linter + 1))
-                    show_excluded_file "= No linter =" "$fname"
-                }
+                break
             }
         done
-    }
+
+        #  Only cache if nothing failed, for either extension or file type
+        $b_lint_files && $b_linter_found && ! $file_has_issue && cache_add "$fname"
+        $b_linter_found && continue
+
+        # If we got here the file was neither linted nor excluded, so
+        # porj linters if defined should be run
+        b_changed_file_found=true
+
+        $b_lint_files || {
+            $b_linter_found || {
+                files_without_matching_linter=$((files_without_matching_linter + 1))
+                show_excluded_file "= No linter =" "$fname"
+            }
+        }
+    done
 
     #  project linters run after file tree is parsed
-    $b_lint_files && ! $b_proj_linters_skip && ! $b_show_excluded \
-        && $b_changed_file_found && [[ ${#proj_linters[@]} -gt 0 ]] && {
-            #  project linters with priority < 100, ie those not altering code
-            handle_project_linters post
-        }
+    #  project linters with priority < 100, ie those not altering code
+    if $b_proj_linters_only; then
+        handle_project_linters post
+    else
+        $b_changed_file_found && handle_project_linters post
+    fi
 
     [[ $files_without_matching_linter -gt 0 ]] && {
         echo
