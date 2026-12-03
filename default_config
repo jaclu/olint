@@ -207,9 +207,9 @@ ruff_change_code=0
 rumdl_change_code=0
 shfmt_change_code=0
 
-# If set ruff-check will be disabled if it is one of the versions disageeing
-# with isort about import order. Primarilly relevant as a project setting, if
-# linted on multiple nodes, some using isort, some using ruff
+#   -1  isort ordering not wanted, isort is never used
+#    0  (default) isort used only if ruff-check is not found
+#    1  isort ordering wanted, ruff-check is disabled if it conflicts with it
 use_isort_style_import_ordering=0
 
 # Defaults for bashate plugin, can be overridden per project in .olint.conf
