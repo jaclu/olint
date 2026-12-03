@@ -31,7 +31,7 @@
 # inline-excludes:  # noqa: F403,F401
 
 # shellcheck disable=SC2154 # ruff_change_code is supplied via config when applicable.
-if [[ "$ruff_change_code" = 1 ]]; then
+if [[ "$ruff_change_code" == 1 ]]; then
     plugin_cmd="ruff check --fix"
     plugin_priority=145
 else
@@ -42,7 +42,7 @@ proj_plugin_cmd="$plugin_cmd ."
 
 # use_isort_style_import_ordering is supplied via config when applicable.
 # shellcheck disable=SC2154
-if [[ "$use_isort_style_import_ordering" = 1 ]]; then
+if [[ "$use_isort_style_import_ordering" == 1 ]]; then
     case "$(ruff check --show-settings 2>/dev/null)" in
         *"(I001)"*)
             # ruff import order might conflict with isort, thus disabled

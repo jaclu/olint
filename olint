@@ -39,7 +39,7 @@ error_msg() {
     # shellcheck disable=SC2059 # msg needs to be allowed to contain \n
     printf "\\n\\nERROR: $msg\\n\\n" >&2
     [[ "$exit_code" -gt -1 ]] && {
-        if [[ "$3" = "no_cleanup" ]]; then
+        if [[ "$3" == "no_cleanup" ]]; then
             exit "$exit_code"
         else
             env_cleanup "$exit_code"
@@ -57,7 +57,7 @@ log_it() {
     local msg="$1"
     local this_verbose_level="${2:-1}"
 
-    [[ "$this_verbose_level" = "forced" ]] && {
+    [[ "$this_verbose_level" == "forced" ]] && {
         this_verbose_level=0
     }
     [[ "$verbosity_lvl" -lt "$this_verbose_level" ]] && return
@@ -274,7 +274,7 @@ time_span() { # display_menu() / check_speed_cutoff()
         decimals="$usu_t_max_digits"
     }
     safe_now t_now
-    if [[ $decimals = 0 ]]; then
+    if [[ $decimals == 0 ]]; then
         t_start_i=$(int_part "$t_start")
         t_now_i=$(int_part "$t_now")
         # shellcheck disable=SC2154 # t_now assigned via safe_now
@@ -592,7 +592,7 @@ parse_cmd_line() {
             #     ;;
             -u | --update-cache)
                 t="${2:-missing param}"
-                [[ "$t" = "missing param" ]] && {
+                [[ "$t" == "missing param" ]] && {
                     error_msg "-u/--update-cache without time param"
                 }
                 is_integer "$t" || error_msg "-u/--update-cache is no int: [$t]"
@@ -601,7 +601,7 @@ parse_cmd_line() {
                 ;;
             -v | --verbose)
                 lvl="${2:-missing param}"
-                [[ "$lvl" = "missing param" ]] && {
+                [[ "$lvl" == "missing param" ]] && {
                     error_msg "-v/--verbose without verbosity lvl param"
                 }
                 is_integer "$lvl" || error_msg "verbosity_lvl is not int: [$lvl]"
@@ -660,7 +660,7 @@ olint_venv_disable() {
 }
 
 is_linux() { # returns true if kernel is Linux, very broad check
-    [[ "$kernel_name" = "Linux" ]]
+    [[ "$kernel_name" == "Linux" ]]
 }
 
 is_darwin() {
@@ -668,7 +668,7 @@ is_darwin() {
 }
 
 is_termux() {
-    [[ "$HOME" = /data/data/com.termux/files/home ]]
+    [[ "$HOME" == /data/data/com.termux/files/home ]]
 }
 
 #---------------------------------------------------------------
@@ -830,7 +830,7 @@ cache_read() {
                 cache_version="$(echo "$cached_line" | cut -d'|' -f1)"
                 proj_lint_tasks_completed="$(echo "$cached_line" | cut -d'|' -f2)"
 
-                [[ "$cache_version" = "$olint_cache_version" ]] || {
+                [[ "$cache_version" == "$olint_cache_version" ]] || {
                     echo
                     echo "Incorrect cache version"
                     echo "  expected: [$olint_cache_version]"
@@ -1043,7 +1043,7 @@ display_config() {
     echo "==  Linters available  =="
     for linter_name in "${linter_order[@]}"; do
         extras=""
-        if [[ "$linter_name" = bashate ]]; then
+        if [[ "$linter_name" == bashate ]]; then
             local bashate_line_length bashate_ignore
             bashate_gather_config
             [[ -n $bashate_line_length ]] && {
@@ -1436,7 +1436,7 @@ filter_hidden_vs_actually_excluded_patterns() {
     for item_h in $lst_h; do
         lst_e="${excluded_prefixes[*]}"
         for item_e in $lst_e; do
-            if [[ "$item_h" = "$item_e" ]]; then
+            if [[ "$item_h" == "$item_e" ]]; then
                 hidden_patterns+=("$item_h")
                 break
             fi
@@ -1579,7 +1579,7 @@ apply_linter_skips() {
             fi
         done
     done
-    [[ "$found" = 1 ]] && skip_linters=("${skip_linters[@]}") # repack, keep tidy for iteration/printing
+    [[ "$found" == 1 ]] && skip_linters=("${skip_linters[@]}") # repack, keep tidy for iteration/printing
 }
 
 prel_plugin_check() {
@@ -1695,10 +1695,10 @@ parse_plugin_file() {
         skip_this=1
         all_blockers_present "$priority_plugin" && {
             for unskipped_plugin in "${unskip_linters[@]}"; do
-                [[ $plugin_name = "$unskipped_plugin" ]] && skip_this=0
+                [[ $plugin_name == "$unskipped_plugin" ]] && skip_this=0
             done
 
-            [[ $skip_this = 1 ]] && {
+            [[ $skip_this == 1 ]] && {
                 log_it "$plugin_name is disabled by $priority_plugin" 2
                 plugin_invalidate "$plugin_name"
                 return 1
@@ -1754,7 +1754,7 @@ add_plugin_extension() {
         linter_extensions[$ext]="$plugin"
     else
         for item in ${linter_extensions[$ext]}; do
-            [[ $item = "$plugin" ]] && return 0
+            [[ $item == "$plugin" ]] && return 0
         done
         linter_extensions[$ext]+=" $plugin"
 
@@ -1781,7 +1781,7 @@ add_plugin_file_type() {
         linter_file_types[$lc_file_type]="$plugin"
     else
         for item in ${linter_file_types[$lc_file_type]}; do
-            [[ "$item" = "$plugin" ]] && return 0
+            [[ "$item" == "$plugin" ]] && return 0
         done
         linter_file_types[$lc_file_type]+=" $plugin"
 
@@ -1813,10 +1813,10 @@ do_parse_linter_def() {
     dbg_indent=$((dbg_indent + 1)) # increase indent until this returns
 
     # And of course on iSH command -v thinks /dev/null is executable...
-    if [[ -z $lint_cmd ]] || [[ $lint_cmd = /dev/null ]]; then
+    if [[ -z $lint_cmd ]] || [[ $lint_cmd == /dev/null ]]; then
         cmd=""
         options=""
-    elif [[ "${lint_cmd%"${lint_cmd#?}"}" = "-" ]]; then
+    elif [[ "${lint_cmd%"${lint_cmd#?}"}" == "-" ]]; then
         error_msg "linter cmd starts with  [$lint_cmd]" -1
         cmd=""
         options=""
@@ -1826,7 +1826,7 @@ do_parse_linter_def() {
     fi
 
     # if there were no options they will be the same
-    [[ "$options" = "$cmd" ]] && options=""
+    [[ "$options" == "$cmd" ]] && options=""
 
     if [[ -n "$cmd" ]]; then
         verif_cmd="$(command -v "$cmd")" || {
@@ -2194,14 +2194,14 @@ should_fname_be_excluded() {
     done
 
     for item in "${excluded_suffixes[@]}"; do
-        [[ "$fname" = *"$item" ]] && {
+        [[ "$fname" == *"$item" ]] && {
             $b_show_excluded && show_excluded_file "suffix" "$fname"
             return 0
         }
     done
 
     for item in "${excludes[@]}"; do
-        [[ "$fname" = "$item" ]] && {
+        [[ "$fname" == "$item" ]] && {
             $b_show_excluded && show_excluded_file "excludes" "$fname"
             return 0
         }
@@ -2209,14 +2209,14 @@ should_fname_be_excluded() {
 
     rel_fname="${fname##*/}" # same but faster than basename
     for item in "${excluded_basenames[@]}"; do
-        [[ "$rel_fname" = "$item" ]] && {
+        [[ "$rel_fname" == "$item" ]] && {
             $b_show_excluded && show_excluded_file "basename" "$fname"
             return 0
         }
     done
 
     for item in "${excluded_basename_prefixes[@]}"; do
-        [[ "$rel_fname" = "$item"* ]] && {
+        [[ "$rel_fname" == "$item"* ]] && {
             $b_show_excluded && {
                 show_excluded_file "basename prefix" "$fname"
             }

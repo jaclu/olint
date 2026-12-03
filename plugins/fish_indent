@@ -15,7 +15,7 @@
 plugin_cmd="fish_indent --check"
 
 # shellcheck disable=SC2154 # fish_change_code is supplied via config when applicable.
-if [[ "$fish_change_code" = 1 ]]; then
+if [[ "$fish_change_code" == 1 ]]; then
     plugin_cmd="fish_indent --dump-parse-tree --write"
     plugin_priority=145
 else

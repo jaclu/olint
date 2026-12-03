@@ -20,7 +20,7 @@
 #  .oxlintrc.json
 
 # shellcheck disable=SC2154 # oxlint_change_code is supplied via config when applicable.
-if [[ "$oxlint_change_code" = 1 ]]; then
+if [[ "$oxlint_change_code" == 1 ]]; then
     plugin_cmd="oxlint --fix"
     plugin_priority=105
 else

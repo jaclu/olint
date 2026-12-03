@@ -30,7 +30,7 @@
 #
 
 # shellcheck disable=SC2154 # rumdl_change_code is supplied via config when applicable.
-if [[ "$rumdl_change_code" = 1 ]]; then
+if [[ "$rumdl_change_code" == 1 ]]; then
     plugin_cmd="rumdl check --fix"
     plugin_priority=150
 else

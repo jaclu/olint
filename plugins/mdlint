@@ -19,7 +19,7 @@
 disabled_by=(rumdl markdownlint-cli2 pymarkdown)
 
 # shellcheck disable=SC2154 # mdlint_change_code is supplied via config when applicable.
-if [[ "$mdlint_change_code" = 1 ]]; then
+if [[ "$mdlint_change_code" == 1 ]]; then
     plugin_cmd="mdlint check --fix"
     proj_plugin_cmd="$plugin_cmd"
     plugin_priority=145
